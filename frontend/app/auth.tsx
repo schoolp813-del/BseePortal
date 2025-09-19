@@ -122,10 +122,20 @@ export default function Auth() {
                 style={[styles.loginButton, isLoading && styles.loginButtonDisabled]}
                 onPress={handleLogin}
                 disabled={isLoading}
+                activeOpacity={0.8}
               >
-                <Text style={styles.loginButtonText}>
-                  {isLoading ? 'Signing In...' : 'Sign In'}
-                </Text>
+                <View style={styles.loginButtonContent}>
+                  {isLoading && (
+                    <ActivityIndicator 
+                      size="small" 
+                      color="#ffffff" 
+                      style={styles.loadingSpinner} 
+                    />
+                  )}
+                  <Text style={styles.loginButtonText}>
+                    {isLoading ? 'Signing In...' : 'Sign In'}
+                  </Text>
+                </View>
               </TouchableOpacity>
             </View>
 
