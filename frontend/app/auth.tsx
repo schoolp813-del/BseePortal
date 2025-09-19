@@ -10,13 +10,15 @@ import {
   KeyboardAvoidingView,
   Platform,
   ScrollView,
+  ActivityIndicator,
+  Animated,
 } from 'react-native';
 import { router } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import Constants from 'expo-constants';
 
-const BACKEND_URL = Constants.expoConfig?.extra?.EXPO_PUBLIC_BACKEND_URL || process.env.EXPO_PUBLIC_BACKEND_URL;
+const BACKEND_URL = Constants.expoConfig?.extra?.EXPO_PUBLIC_BACKEND_URL || process.env.EXPO_PUBLIC_BACKEND_URL || 'http://localhost:8001';
 
 export default function Auth() {
   const [studentId, setStudentId] = useState('');
@@ -24,14 +26,22 @@ export default function Auth() {
   const [isLoading, setIsLoading] = useState(false);
 
   const handleLogin = async () => {
+    console.log('Login button pressed'); // Debug log
+    console.log('Backend URL:', BACKEND_URL); // Debug log
+    
     if (!studentId.trim() || !pin.trim()) {
       Alert.alert('Error', 'Please enter both Student ID and PIN');
       return;
     }
 
     setIsLoading(true);
+    
     try {
-      const response = await fetch(`${BACKEND_URL}/api/auth/login`, {
+      console.log('Making login request...'); // Debug log
+      const loginUrl = `${BACKEND_URL}/api/auth/login`;
+      console.log('Login URL:', loginUrl); // Debug log
+      
+      const response = await fetch(loginUrl, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -42,21 +52,25 @@ export default function Auth() {
         }),
       });
 
+      console.log('Response status:', response.status); // Debug log
       const data = await response.json();
+      console.log('Response data:', data); // Debug log
 
       if (response.ok) {
         // Store user data
         await AsyncStorage.setItem('userData', JSON.stringify(data.user));
         await AsyncStorage.setItem('sessionToken', data.session.access_token);
         
+        console.log('Login successful, navigating to home'); // Debug log
         // Navigate to home
         router.replace('/home');
       } else {
+        console.log('Login failed:', data.message); // Debug log
         Alert.alert('Login Failed', data.message || 'Invalid Student ID or PIN');
       }
     } catch (error) {
       console.error('Login error:', error);
-      Alert.alert('Error', 'Connection failed. Please try again.');
+      Alert.alert('Error', `Connection failed: ${error.message}`);
     } finally {
       setIsLoading(false);
     }
